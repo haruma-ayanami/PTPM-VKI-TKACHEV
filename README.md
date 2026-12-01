@@ -6,7 +6,7 @@
 
 ## Установка и запуск
 
-Требуются Python 3 и установленный Chromium-based Microsoft Edge или Google Chrome. По умолчанию тесты запускаются в Edge; Selenium Manager подбирает WebDriver при запуске. Для Chrome задайте `BROWSER=chrome`.
+Требуются Python 3 и установленный Chromium-based Microsoft Edge или Google Chrome. По умолчанию тесты запускаются в видимом окне Edge; Selenium Manager подбирает WebDriver при запуске. Для Chrome задайте `BROWSER=chrome`.
 
 ```bash
 python -m venv .venv
@@ -16,5 +16,7 @@ python -m unittest discover -s tests -v
 ```
 
 Для Chrome задайте переменную окружения перед запуском: `BROWSER=chrome python -m unittest discover -s tests -v`.
+
+После каждого теста скриншот сохраняется в `screenshots/` под именем тестового метода. Чтобы запускать браузер без окна, задайте `HEADLESS=1`.
 
 Тесты создают отдельную сессию браузера в `setUp()` и закрывают её в `tearDown()`.

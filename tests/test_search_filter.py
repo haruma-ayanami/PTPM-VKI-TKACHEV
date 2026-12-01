@@ -2,11 +2,14 @@
 
 import os
 import unittest
+from pathlib import Path
 
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 
 from pages.search_filter_page import SearchFilterPage
+
+SCREENSHOTS_DIR = Path(__file__).resolve().parents[1] / "screenshots"
 
 
 class SearchFilterTests(unittest.TestCase):
@@ -22,7 +25,8 @@ class SearchFilterTests(unittest.TestCase):
             self.fail("BROWSER must be either 'chrome' or 'edge'.")
 
         options.page_load_strategy = "eager"
-        options.add_argument("--headless=new")
+        if os.environ.get("HEADLESS", "0").lower() in {"1", "true", "yes"}:
+            options.add_argument("--headless=new")
         options.add_argument("--window-size=1440,1000")
         self.driver = browser_factory(options=options)
         self.driver.set_page_load_timeout(20)
@@ -31,7 +35,13 @@ class SearchFilterTests(unittest.TestCase):
     def tearDown(self) -> None:
         driver = getattr(self, "driver", None)
         if driver is not None:
-            driver.quit()
+            try:
+                SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
+                screenshot_path = SCREENSHOTS_DIR / f"{self._testMethodName}.png"
+                if not driver.save_screenshot(str(screenshot_path)):
+                    self.fail(f"Could not save screenshot: {screenshot_path}")
+            finally:
+                driver.quit()
 
     def test_payee_filter_returns_matching_transactions(self) -> None:
         results = self.page.search_by_payee("InternetBill").wait_for_result_count(2)
